@@ -8,7 +8,7 @@ instruction_type: unseen
 
 # ACT-specific arguments
 action_dim: 16
-kl_weight: 8
+kl_weight: 10
 chunk_size: 80 
 hidden_dim: 512
 dim_feedforward: 3200
