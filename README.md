@@ -10,8 +10,8 @@
 | 赛道 | 任务 | 成功率 | 说明 |
 |------|------|--------|------|
 | **T1** | 调整瓶子 (adjust_bottle) | 51% | 单臂精调位姿 |
-| **T2** | 抓取滚筒 (grab_roller) | 61% | 双臂协同抓取 |
-| **T3** | 双碗堆叠 (stack_bowls_two) | 62% | 层层堆叠两碗 |
+| **T2** | 抓取滚筒 (grab_roller) | 52–55% | 双臂协同抓取 |
+| **T3** | 双碗堆叠 (stack_bowls_two) | **62%** | 层层堆叠两碗 |
 | **T4** | 三碗堆叠 (stack_bowls_three) | 持续优化 | 难度最高的三层堆叠 |
 
 ## 📐 方案概览
@@ -82,8 +82,9 @@ python imitate_episodes.py \
 ### 本地评测
 
 ```bash
+# 在项目根目录运行
 python starter/eval_local.py --track T4 \
-  --ckpt-dir ./policy/ACT/act_ckpt/... \
+  --ckpt-dir ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk50_kl8 \
   --temporal-agg
 ```
 
@@ -92,7 +93,7 @@ python starter/eval_local.py --track T4 \
 ```bash
 export TRONCAMP_TOKEN="your-token"
 python submit/submit.py --track T4 \
-  --ckpt ./policy/ACT/act_ckpt/.../policy_best.ckpt \
+  --ckpt ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk50_kl8/policy_best.ckpt \
   --code-dir ./external/robotwin_local
 ```
 

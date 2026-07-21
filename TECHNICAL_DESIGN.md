@@ -28,7 +28,7 @@ TronCamp Mani 包含四个双臂机器人操作任务，难度递进：
 | T1 | 调整瓶子 | 7-DoF 双臂 | binary SR | 单步精调 |
 | T2 | 抓取滚筒 | 7-DoF 双臂 | binary SR | 协同抓取 |
 | T3 | 双碗堆叠 | 7-DoF 双臂 | binary SR | 两层堆叠精度 |
-| T4 | 三碗堆叠 | 7-DoF 双臂 | **graded** (0/1/3, 2/3, 1→×100) | 三层堆叠 + 误差累积 |
+| T4 | 三碗堆叠 | 7-DoF 双臂 | **graded** (0, 1/3, 2/3, 1 → ×100) | 三层堆叠 + 误差累积 |
 
 每个任务共享相同的机器人本体（双臂 7+7 关节 + 2 夹爪 = 16 维动作空间）和 3 路相机视角。T4 的评分是分层的——每成功叠放一层得 1/3 分，三层叠满得满分——这要求策略不仅能完成任务，还要在长时序内保持精度。
 
@@ -143,7 +143,7 @@ qpos = (
 )  # = 16
 ```
 
-两臂各 7 关节: `[waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate, <reserved>]`。
+两臂各 7 关节: `[proximal_pitch, proximal_roll, proximal_yaw, elbow, wrist_yaw, wrist_pitch, wrist_roll]`。
 
 ---
 
@@ -176,14 +176,15 @@ qpos = (
 HDF5 结构:
 ```
 episode_N.hdf5/
+├── action/            (T, 16) float
 ├── observations/
 │   ├── qpos/         (T, 16) float
-│   ├── qvel/         (T, 16) float
+│   ├── left_arm_dim/ (T,)  float
+│   ├── right_arm_dim/(T,)  float
 │   └── images/
 │       ├── cam_high/        (T, max_jpeg_bytes) uint8 — JPEG 零填充
 │       ├── cam_left_wrist/  (T, max_jpeg_bytes) uint8
 │       └── cam_right_wrist/ (T, max_jpeg_bytes) uint8
-└── action/            (T, 16) float
 ```
 
 JPEG 零填充设计: 每帧编码后不等长 → `ljust` 填充到 batch 内最大长度 → 训练时 `imdecode(frombuffer(...))` 恢复。该设计在不依赖外部视频编码器的前提下实现高效 IO。
@@ -307,7 +308,7 @@ camera_names:
 |------|-----------|-----------|--------|----------|-----------|------|
 | chunk60_kl8 | 60 | 8 | 6000 | ~0.050 | ~23 | baseline |
 | chunk60_kl10 | 60 | 10 | 6000 | ~0.040 | ~23 | kl↑ 降低 val→SR 未提升 |
-| chunk80_kl10 | 80 | 10 | 16000 | **0.036** | ~23 | 更大窗口→val再降→SR仍不变 |
+| chunk80_kl10 | 80 | 10 | 10000 | **0.036** | ~23 | 更大窗口→val再降→SR仍不变 |
 | chunk80_kl15 | 80 | 15 | 10000 | crash@1778 | — | 未完成 |
 | chunk50_kl8 | **50** | **8** | 6000 | 训练中 | 待评测 | 当前探索 |
 
@@ -404,8 +405,9 @@ bash external/robotwin_local/script/_download_assets.sh
 # 生成专家演示数据
 cd external/robotwin_local
 bash collect_data.sh  # 按 task_config/*.yml 配置采集
+cd ../..
 
-# 预处理为训练格式
+# 预处理为训练格式 (positional args: task_name task_config expert_data_num)
 cd policy/ACT
 python process_data.py stack_bowls_three stack_bowls_three_500ep 500
 ```
@@ -452,15 +454,16 @@ python imitate_episodes.py \
 ### 9.4 评测与提交
 
 ```bash
-# 本地评测
+# 本地评测 (在项目根目录运行)
+cd /root/troncamp-mani
 python starter/eval_local.py --track T4 \
-  --ckpt-dir ./policy/ACT/act_ckpt/.../stack_bowls_three_500ep_chunk50_kl8 \
-  --temporal-agg --deploy-config policy/ACT/deploy_policy.yml
+  --ckpt-dir ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk50_kl8 \
+  --temporal-agg
 
 # 提交 (选取最佳 ckpt)
 export TRONCAMP_TOKEN="your-team-token"
 python submit/submit.py --track T4 \
-  --ckpt ./policy/ACT/act_ckpt/.../policy_best.ckpt \
+  --ckpt ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk50_kl8/policy_best.ckpt \
   --code-dir ./external/robotwin_local
 ```
 
