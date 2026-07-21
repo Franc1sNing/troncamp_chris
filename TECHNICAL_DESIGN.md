@@ -406,8 +406,8 @@ cd external/robotwin_local
 bash collect_data.sh  # 按 task_config/*.yml 配置采集
 
 # 预处理为训练格式
-cd external/robotwin_local/policy/ACT
-python process_data.py --task_name sim-stack_bowls_three-stack_bowls_three_500ep-500
+cd policy/ACT
+python process_data.py stack_bowls_three stack_bowls_three_500ep 500
 ```
 
 ### 9.3 训练复现
