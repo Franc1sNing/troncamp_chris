@@ -457,7 +457,7 @@ python imitate_episodes.py \
 # 本地评测 (在项目根目录运行)
 cd /root/troncamp-mani
 python starter/eval_local.py --track T4 \
-  --ckpt-dir ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk50_kl8 \
+  --ckpt-dir ./external/robotwin_local/policy/ACT/act_ckpt/act-stack_bowls_three/stack_bowls_three_500ep_chunk60_kl10 \
   --temporal-agg
 
 # 提交 (选取最佳 ckpt)
