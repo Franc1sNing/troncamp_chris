@@ -1,0 +1,35 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Checkpoints & data (large files)
+act_ckpt/
+processed_data/
+*.ckpt
+*.pkl
+*.hdf5
+*.h5
+
+# Training artifacts
+*.log
+result.json
+rollout_result.json
+
+# Environment
+.venv/
+.venv-test/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# External heavy assets (downloaded separately)
+external/robotwin_local/envs/
+external/robotwin_local/assets/
+external/robotwin_local/data/
+external/robotwin_local/eval_result/
+
+# Misc
+*.mp4
+*.tar.gz
